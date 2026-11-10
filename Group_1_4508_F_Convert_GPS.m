@@ -5,6 +5,14 @@
 %and Analyze_Frequency.
 %It works for one trial at a time.
 function [distance, v] = Group_1_4508_F_Convert_GPS(data,t_i,lat_i,long_i,i)
+if nargin == 0 %if simply ran, mode = 1 for outdoor trials ran
+    mode = 1;
+    data = Group_1_4508_F_Load_data(mode);		%loads data if not available as var in workspace.
+    t_i = 1:6:115; 
+    lat_i = 2:6:116;
+    long_i = 3:6:117;
+end
+
     lat = data(:,lat_i(i));%latitude array from data lat_i from analzye time or freq
     long = data(:,long_i(i));%longitude array from data long_i from analzye time or freq
     time = data(:,t_i(i)); %time array from data t_i from analzye time or freq

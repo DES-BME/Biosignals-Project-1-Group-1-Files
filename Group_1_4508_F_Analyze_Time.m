@@ -11,12 +11,14 @@ function [cadence] = Group_1_4508_F_Analyze_Time(mode)
 format compact
 
 %% Data import and processing
-% mode = 1;		% mode 1 for automatic outdoor data analysis, mode 2 for manual indoor data analysis
+if nargin == 0 %if simply ran, mode = 1 for outdoor trials ran
+    mode = 1;
+end
 data = Group_1_4508_F_Load_data(mode);		%loads data if not available as var in workspace.
 %% Data Outdoor Trial 
     if mode == 1  %if outside
         outdoor = data; %re-assign var to matrix data_num x trial_var
-        [~, n] = size(outdoor);  %row x column, see above, column is trial_var
+        [m, n] = size(outdoor);  %row x column, see above, column is trial_var
         t_i = 1:6:n-5; %dynamic index
         x_i = 4:6:n-2;
         y_i = 5:6:n-1;
@@ -53,6 +55,7 @@ data = Group_1_4508_F_Load_data(mode);		%loads data if not available as var in w
             b = b./mean_peaks(i); %smoothed data of 'a' that was normalized by mean_peaks, this is not a typo
             pks = pks./mean_peaks(i); %normalized peak values in trial.
             
+            %{
      %% FORMATTING for plot and histogram
             %% Plot Outdoor Acceleration Data 
             figure
@@ -62,9 +65,7 @@ data = Group_1_4508_F_Load_data(mode);		%loads data if not available as var in w
             title(sprintf('Kinematic Data Over Time for trial #%d', i))
             xlabel('Time (s)')
             %plot(t,b,'o--',LineWidth=2.5) %plots smoothed signal
-            %% Time
-            % 
-            % Analysis
+            %% Time Analysis
     
             figure
             h = histogram(pks);
@@ -82,7 +83,7 @@ data = Group_1_4508_F_Load_data(mode);		%loads data if not available as var in w
             lower = h.BinLimits(1);
             inc =   h.BinWidth; %binwidth size
             thres(i) = lower+(peak_idx(end)*inc); % thresholding for histogram bins
-    
+            %}
             if (thres(i)<0.75)
                 thres(i) = 0.75; %reset threshold higher for cadences. 
             end
@@ -122,7 +123,7 @@ data = Group_1_4508_F_Load_data(mode);		%loads data if not available as var in w
 
     if mode == 2 %indoor val
      
-        [~, n] = size(data);  %row x column, column is trial_var
+        [m, n] = size(data);  %row x column, column is trial_var
         t_i = 1:4:n-3;
         x_i = 2:4:n-2;
         y_i = 3:4:n-1;

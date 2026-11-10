@@ -1,10 +1,14 @@
-%% Load Data Function
+function [data] = Group_1_4508_F_Load_data(mode)
 %This function loads data from the smart watches data table of trial walk/runs from google sheets.
 %function [data] = Group_1_4508_F_Load_data(mode) where mode=1 is outdoors
 %and mode = 2 is indoors trials.
 
-function [data] = Group_1_4508_F_Load_data(mode)
     %tic
+
+    if nargin == 0 %if simply ran, mode = 1 for outdoor trials ran
+        mode = 1;
+    end
+
     switch mode
     
         case 1 %outdoor
@@ -38,5 +42,5 @@ function [data] = Group_1_4508_F_Load_data(mode)
             disp("Please run Group_1_4508_F_Load_data(mode) with mode = 1 or mode = 2");
     end
     %}
-    %toc
+    toc
 end    

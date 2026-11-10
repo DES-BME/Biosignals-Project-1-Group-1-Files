@@ -1,6 +1,9 @@
 function [cadence] = Group_1_4508_F_Analyze_Freq(mode)
 
 %% Data import and processing
+if nargin == 0 %if simply ran, mode = 1 for outdoor trials ran
+    mode = 1;
+end
 data = Group_1_4508_F_Load_data(mode);		
 
 %% Analyze Outdoor Trial Data

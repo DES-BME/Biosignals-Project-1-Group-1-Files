@@ -1,8 +1,10 @@
-function [data,t_i,x_i,y_i,z_i,i_size,lat_i,long_i,a]  = Group_1_4508_F_Load_data(mode)
+function data = Group_1_4508_F_Load_data(mode)
 %This function loads data from the smart watches data table of trial walk/runs from google sheets.
 %function [data] = Group_1_4508_F_Load_data(mode) where mode=1 is outdoors
 %and mode = 2 is indoors trials.
-if nargin ~= 1 || ~ismember(mode,[1 2]) %if number of inputs is not = 1 or if mode is does not contain either 1 or 2
+if nargin == 0
+    mode = 1; % default to outdoor trials when no mode is provided
+elseif nargin ~= 1 || ~ismember(mode,[1 2]) %if number of inputs is not = 1 or if mode is does not contain either 1 or 2
     error('Mode must be 1 (outdoor) or 2 (indoor).');
 end
     tic
@@ -34,9 +36,9 @@ end
                   a(:,i) = hyp(data_sheet,x_i(i),y_i(i),z_i(i)); %calls custom function
             end
 
-            data_sheet(isnan(data_sheet(:,:))) = []; %removes the NaNs out from the matrix of data_sheet
-            data = data_sheet;
-            % data = {data_sheet, t_i, x_i, y_i, z_i, lat_i, long_i, a}; %writes all values to cell 'data'
+            % data_sheet(isnan(data_sheet(:,:))) = []; %removes the NaNs out from the matrix of data_sheet
+            % data = data_sheet;
+            data = {data_sheet, t_i, x_i, y_i, z_i, lat_i, long_i, a}; %writes all values to cell 'data'
 
         case 2 %indoor
 
@@ -68,9 +70,9 @@ end
                 a(:,i) = hyp(data_sheet,x_i(i),y_i(i),z_i(i)); %calls custom function
             end
 
-            data_sheet(isnan(data_sheet(:,:))) = []; %removes the NaNs out from the matrix of data_sheet
-            data = data_sheet
-            % data = {data_sheet, t_i, x_i, y_i, z_i, a}; %writes all values to cell 'data'
+            % data_sheet(isnan(data_sheet(:,:))) = []; %removes the NaNs out from the matrix of data_sheet
+            % data = data_sheet
+            data = {data_sheet, t_i, x_i, y_i, z_i, a}; %writes all values to cell 'data'
    end		% end of switch case 		
    
 

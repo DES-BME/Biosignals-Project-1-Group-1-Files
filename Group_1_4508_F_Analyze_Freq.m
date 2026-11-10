@@ -9,6 +9,14 @@ function [cadence, freq_cells] = Group_1_4508_F_Analyze_Freq(data)
 
 time = data(:,t_i);
 time(isnan(time)) = [];
+
+
+if nargin == 0 %if simply ran, it will use outdoor trial data
+    mode = 1;
+    data = Group_1_4508_F_Load_data(mode);
+end
+
+
 %% Analyze Outdoor Trial Data
 %var data should be loaded by this point 
             %% Cadence calculations

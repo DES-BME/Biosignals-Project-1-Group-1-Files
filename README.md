@@ -1,7 +1,5 @@
 # Biosignals-Project-1-Group-1-Files
-This is the accelerometer spreadsheet project for Biosignals, this takes raw time, x,y,z, and latitude and longitude data and processes them to create distance measurements
-
-I'm new to github, a push request is for code review with teammate
+This is the accelerometer spreadsheet project for Biosignals, this takes raw time, x,y,z, and latitude and longitude data and processes them to create approximate equations for estimating distance without GPS.
 
 The overall progress:
 mode = 1 (outdoor trials)
@@ -20,4 +18,17 @@ load_data
 analyze_time
 -input: none OR data 
 -output: cadence_time
+
+analyze_freq
+-input: none OR data 
+-output: cadence_freq
+
+build_model
+-input: cadence_time and cadence_freq
+-output: polyfit equation coefficients
+
+estimate_indoors
+-input: polyfit coefficients
+-output: distances (within an array)-> distance per trial
+
 

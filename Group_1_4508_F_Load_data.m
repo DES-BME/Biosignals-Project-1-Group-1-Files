@@ -29,7 +29,7 @@ end
             lat_i = 2:6:n-4;
             long_i = 3:6:n-3;
 
-            a = zeros(m,n); %pre-allocates for variable: a
+            a = zeros(m,n/6); %pre-allocates for variable: a
 
             %writes the magnitude vector into variable: data
             for i = 1:i_size %for all trials
@@ -52,7 +52,7 @@ end
             sheet_data = webread(url_name, opts);
             data_sheet = table2array(sheet_data);   %raw data table
             
-            [~, n] = size(data_sheet);  %row x column, see above, column is trial_var
+            [m, n] = size(data_sheet);  %row x column, see above, column is trial_var
             t_i = 1:4:n-3; %dynamic index for each variable's array per trial
             x_i = 2:4:n-2;
             y_i = 3:4:n-1;
@@ -63,7 +63,7 @@ end
 
 
             %writes the magnitude vector into variable: data
-             a = zeros(m,n); %pre-allocates for variable: a
+             a = zeros(m,n/4); %pre-allocates for variable: a
 
             %writes the magnitude vector into variable: data
             for i = 1:i_size %for all trials

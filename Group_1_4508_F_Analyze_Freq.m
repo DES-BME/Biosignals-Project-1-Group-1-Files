@@ -4,18 +4,22 @@ function [cadence, freq_cells] = Group_1_4508_F_Analyze_Freq(data)
 %cadence/trial as an array of dominant cadence/trial - this may be modified
 %for a top 3 cadences /trial 
 
+    if nargin == 0 %if simply ran, it will use outdoor trial data
+        mode = 1;
+        data = Group_1_4508_F_Load_data(mode);
+    end
 %% Data import and processing
-[data,t_i,x_i,y_i,z_i,i_size,~, ~]  = Group_1_4508_F_Load_data(mode);	%formats for trial variables in data?	
-
+data  = Group_1_4508_F_Load_data(mode);	%formats for trial variables in data?	
+% data = {data_sheet, t_i, x_i, y_i, z_i, lat_i, long_i, a}
 time = data(:,t_i);
 time(isnan(time)) = [];
 
 
-if nargin == 0 %if simply ran, it will use outdoor trial data
-    mode = 1;
-    data = Group_1_4508_F_Load_data(mode);
-end
 
+
+%Simplest way of doing this: a -> dft(a) -> remove 0 Hz from dft spectrum
+%-> take largest magnitude frequency or max() of dft spectrum as cadence
+%for trial
 
 %% Analyze Outdoor Trial Data
 %var data should be loaded by this point 
@@ -23,17 +27,17 @@ end
             freq_cells = cell(1, i_size); %preallocate for cell because an array won't work as a changes size by different amounts per trial
             cadence = zeros(1,i_size); %pre-allocates for cadences. 
             
-            for i=1:i_size %for all terms in vector a
-                duration = time(end) - time(1); %trial duration
-                a = hyp(data,x_i(i),y_i(i),z_i(i)); %calculates magnitude based on XYZ vectors
-                %filtering and processing 
-                a(isnan(a(:))) = []; %removes NaNs from var a.
-                time(isnan(a(:))) = []; %removes NaNs from var t.
-                a = a - mean(a); %mean-center normalization step
-                fs = numel(a)/duration; %cleaned up a used for sampling frequency
-
-                freq_cells{i} = dft(a); %fft function defined below.
-                freq_cells{i}(1) = 0; %changes the 0 Hz or DC offset frequency to 0 in spectrum
+            % for i=1:i_size %for all terms in vector a
+            %     duration = time(end) - time(1); %trial duration
+            %     a = hyp(data,x_i(i),y_i(i),z_i(i)); %calculates magnitude based on XYZ vectors
+            %     %filtering and processing 
+            %     a(isnan(a(:))) = []; %removes NaNs from var a.
+            %     time(isnan(a(:))) = []; %removes NaNs from var t.
+            %     a = a - mean(a); %mean-center normalization step
+            %     fs = numel(a)/duration; %cleaned up a used for sampling frequency
+            % 
+            %     freq_cells{i} = dft(a); %fft function defined below.
+            %     freq_cells{i}(1) = 0; %changes the 0 Hz or DC offset frequency to 0 in spectrum
             %     for r = 1:3
             %         [f_max,i_max_per_trial] = max(freq_cells{i}, [], "all"); %takes max frequency of freq-cell trial and creates it into a cadence.
             %     end

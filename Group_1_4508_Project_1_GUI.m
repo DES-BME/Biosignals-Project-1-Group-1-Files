@@ -160,7 +160,7 @@ footer.LineStyle = 'none';
 function loadCalled(src,event,modeMenu)
     mode = get(modeMenu,'Value'); % Reads selected mode (1 = outdoor, 2 = indoor)
     assignin('base','mode',mode); % Makes mode visible in the base Workspace
-    fprintf('Running Load_data with mode = %d\n',mode) % Tells the user what is running
+    fprintf('Running Load_Data with mode = %d\n',mode) % Tells the user what is running
 
     nameL = length(mfilename('path'));
     dirPath = mfilename('fullpath');

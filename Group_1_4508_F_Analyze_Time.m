@@ -1,4 +1,4 @@
-function [cadence, steps] = Group_1_4508_F_Analyze_Time(data)
+function [cadence] = Group_1_4508_F_Analyze_Time(mode)
 %This loads data for time-analysis based on the variable mode, if mode = 1 it loads outside
 %data, if mode = 2 it loads indoor data. This script is used for generating
 %the average cadence and distance per step (aka stride length in meters)
@@ -10,13 +10,9 @@ function [cadence, steps] = Group_1_4508_F_Analyze_Time(data)
 
 format compact
 
-if nargin == 0 %if simply ran, it will use outdoor trial data
-    mode = 1;
-    data = Group_1_4508_F_Load_data(mode);
-end
-
 %% Data import and processing
 % mode = 1;		% mode 1 for automatic outdoor data analysis, mode 2 for manual indoor data analysis
+data = Group_1_4508_F_Load_data(mode);		%loads data if not available as var in workspace.
 %% Data Outdoor Trial 
     if mode == 1  %if outside
         outdoor = data; %re-assign var to matrix data_num x trial_var
@@ -29,7 +25,6 @@ end
         lat_i = 2:6:n-4;
         long_i = 3:6:n-3;
 
-        
         for i = 1:i_size
             t = outdoor(:,t_i(i));
             x = outdoor(:,x_i(i));
@@ -39,7 +34,7 @@ end
     
             t = t(~isnan(t)); %filters out NaNs
             a = a(~isnan(t)); 
-     
+    
             avg(i) = mean(a); %average
             a = a - avg(i); %mean normalize values
 
@@ -109,7 +104,7 @@ end
             end
             
             %% Plot Outdoor Position Data 
-            figure;
+            figure
             [distance, ~] = Group_1_4508_F_Convert_GPS(outdoor,t_i,lat_i,long_i,i); %Gps data
             distance = distance(~isnan(t));
             plot(t,distance/1000) %scaling factor for appearances
@@ -126,9 +121,8 @@ end
 %% Analyze Indoor Trial Data
 
     if mode == 2 %indoor val
-    
-        sheet_data = data; 
-        [~, n] = size(sheet_data);  %row x column, column is trial_var
+     
+        [~, n] = size(data);  %row x column, column is trial_var
         t_i = 1:4:n-3;
         x_i = 2:4:n-2;
         y_i = 3:4:n-1;
@@ -137,16 +131,18 @@ end
     
         for i = 1:i_size
             tt = t_i(i);
-            t = str2double(sheet_data{:,tt});
+            t = str2double(data{:,tt});
             xx = x_i(i);
-            x = sheet_data{:,xx};
+            x = data{:,xx};
             yy = y_i(i);
-            y = sheet_data{:,yy};
+            y = data{:,yy};
             zz = z_i(i);
-            z = sheet_data{:,zz};
+            z = data{:,zz};
             a_xy = sqrt(x.^2+y.^2); 
             a_xyz = sqrt(z.^2+a_xy.^2);
 
+            t = t(~isnan(t)); %filters out NaNs
+            a_xyz = a_xyz(~isnan(t)); 
             a = a_xyz; %reset varname
 
             avg(i) = mean(a); %average
@@ -167,16 +163,6 @@ end
             b = b./mean_peaks(i); %smoothed data of 'a' that was normalized by mean_peaks, this is not a typo
             pks = pks./mean_peaks(i); %normalized peak values in trial.
 
-            %% FORMATTING for plot and histogram
-            %% Plot Outdoor Acceleration Data 
-            figure
-            hold on
-            plot(t,a)
-            scatter(t(locs),a(locs),'red')
-            title(sprintf('Kinematic Data Over Time for trial #%d', i))
-            xlabel('Time (s)')
-            %plot(t,b,'o--',LineWidth=2.5) %plots smoothed signal
-            
             %% Time Analysis
             figure
             h = histogram(pks);
@@ -206,7 +192,7 @@ end
 
             steps(i) = length(places); %array of recorded steps past threshold
             cadence(i) = steps(i)/minute; %array; average cadence / trial
-            steps_all(i) = steps;
+
             if (cadence(i)<60) %if less than a step per second, use expectation maximization for noise & signal to be sorted into two different groups to extract more signal.
                 [stats, ~] = expmax2(a); %this takes info from the time domain and turns it into thresholding values
                 thres(i) = stats(6); %stats(6) is the threshold from expmax2() as the dotted line between samples.
@@ -215,13 +201,20 @@ end
                 cadence(i) = steps(i)/minute;   %indoor cadence 
             end
     
+            
             figure
-            plot(t, a_xyz)
+            plot(t,a_xyz)
             title('Indoor Acceleration vs. Time')
             xlabel('Time (s)')
             ylabel('Acceleration (g)')
+
+            %% Publish Results
+            formatSpec1 = 'Trial %4.0f - Cadence: %4.0f\n';
+            fprintf(formatSpec1,i,cadence(i))
+            
         end
         i = 1;
+        disp('Output complete');
     end
 
 %% Calculate magnitude of three-dimensional acceleration using Pythagorean theorem
@@ -234,4 +227,5 @@ end
         accel_xy = sqrt(accel_x.^2+accel_y.^2); 
         accel_xyz = sqrt(accel_z.^2+accel_xy.^2);
     end
+
 end
